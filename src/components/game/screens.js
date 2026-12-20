@@ -1,6 +1,7 @@
 import TechStack from '../sections/TechStack';
 import AiWorkflow, { LOOP } from '../sections/AiWorkflow';
 import Experience from '../sections/Experience';
+import Education from '../sections/Education';
 import Projects from '../sections/Projects';
 import Contact from '../sections/Contact';
 
@@ -46,6 +47,17 @@ export const STAGES = [
     card: 4,
     Component: Experience,
     meta: (d) => `${d.experiences.length} roles`,
+  },
+  {
+    key: 'education',
+    label: 'Education',
+    icon: 'cap',
+    card: 1,
+    Component: Education,
+    meta: (d) => `${d.education.length} entries`,
+    // Stays hidden until the admin has added schooling or training, the same
+    // way the AI Workflow stage waits for tools.
+    hidden: (d) => !d.loading && d.education.length === 0,
   },
   {
     key: 'projects',

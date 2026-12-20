@@ -1,0 +1,136 @@
+/* ─── Education stage ─── */
+.education {
+  width: 100%;
+}
+
+.education__list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.education__row {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 28px;
+  padding: 22px;
+  background: var(--surface);
+  border: 4px solid var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: 4px 4px 0 var(--shadow-hard);
+  transition: transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) ease;
+}
+
+.education__row:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--shadow-hard);
+  background: var(--surface-2);
+}
+
+/* ─── Left meta column ─── */
+.education__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.education__date {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent);
+}
+
+/* Light plate so logos — and the fallback cap — stay legible in both themes */
+.education__logo-tile {
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  background: var(--icon-plate);
+  border: 3px solid var(--outline);
+  border-radius: var(--radius-md);
+}
+
+.education__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.education__logo-fallback {
+  color: var(--accent);
+}
+
+/* ─── Right detail column ─── */
+.education__detail {
+  min-width: 0;
+}
+
+.education__title {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  color: var(--ink);
+}
+
+.education__school {
+  margin: 5px 0 2px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent-2);
+}
+
+.education__location {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-3);
+}
+
+.education__points {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.education__point {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 0.97rem;
+  line-height: var(--leading-normal);
+}
+
+.education__marker {
+  margin-top: 4px;
+  color: var(--accent-2);
+}
+
+@media (max-width: 760px) {
+  .education__row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .education__meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .education__logo-tile {
+    width: 54px;
+    height: 54px;
+  }
+}

@@ -13,6 +13,7 @@ function Admin() {
   const [technologies, setTechnologies] = useState([]);
   const [aiTools, setAiTools] = useState([]);
   const [experiences, setExperiences] = useState([]);
+  const [education, setEducation] = useState([]);
   const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(false);
@@ -24,16 +25,18 @@ function Admin() {
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const [techRes, aiRes, expRes, projRes, settingsRes] = await Promise.all([
+    const [techRes, aiRes, expRes, eduRes, projRes, settingsRes] = await Promise.all([
       supabase.from("technologies").select("*").order("sort_order"),
       supabase.from("ai_tools").select("*").order("sort_order"),
       supabase.from("experiences").select("*").order("sort_order"),
+      supabase.from("education").select("*").order("sort_order"),
       supabase.from("projects").select("*").order("sort_order"),
       supabase.from("site_settings").select("*"),
     ]);
     if (techRes.data) setTechnologies(techRes.data);
     if (aiRes.data) setAiTools(aiRes.data);
     if (expRes.data) setExperiences(expRes.data);
+    if (eduRes.data) setEducation(eduRes.data);
     if (projRes.data) setProjects(projRes.data);
     if (settingsRes.data) {
       const map = {};
@@ -93,6 +96,17 @@ function Admin() {
         points: [""],
         sort_order: experiences.length,
       });
+    } else if (activeTab === "education") {
+      setFormData({
+        qualification: "",
+        institution: "",
+        icon_url: "",
+        icon_bg: "#ffffff",
+        date_range: "",
+        location: "",
+        points: [""],
+        sort_order: education.length,
+      });
     } else if (activeTab === "projects") {
       setFormData({
         name: "",
@@ -116,6 +130,12 @@ function Admin() {
     const data = { ...formData };
     delete data.id;
     delete data.created_at;
+
+    // Drop blank bullet rows so an entry with no points (e.g. a certificate)
+    // doesn't render an empty marker.
+    if (Array.isArray(data.points)) {
+      data.points = data.points.filter((p) => p && p.trim() !== "");
+    }
 
     if (editingItem === "new") {
       const { error } = await supabase.from(table).insert(data);
@@ -155,6 +175,7 @@ function Admin() {
     technologies: { items: technologies, setItems: setTechnologies },
     ai_tools: { items: aiTools, setItems: setAiTools },
     experiences: { items: experiences, setItems: setExperiences },
+    education: { items: education, setItems: setEducation },
     projects: { items: projects, setItems: setProjects },
   };
 
@@ -234,6 +255,7 @@ function Admin() {
           ["technologies", "Technologies"],
           ["ai_tools", "AI Tools"],
           ["experiences", "Experiences"],
+          ["education", "Education"],
           ["projects", "Projects"],
           ["settings", "Settings"],
         ].map(([tab, label]) => (
@@ -284,6 +306,13 @@ function Admin() {
                 )}
                 {activeTab === "experiences" && (
                   <ExpForm
+                    formData={formData}
+                    setFormData={setFormData}
+                    onFileChange={handleFileChange}
+                  />
+                )}
+                {activeTab === "education" && (
+                  <EduForm
                     formData={formData}
                     setFormData={setFormData}
                     onFileChange={handleFileChange}
@@ -406,6 +435,42 @@ function Admin() {
             </div>
           )}
 
+          {activeTab === "education" && (
+            <div className="admin-list">
+              {education.map((edu, index) => (
+                <div
+                  key={edu.id}
+                  className={`admin-item${
+                    dragItem?.table === "education" && dragItem.index === index
+                      ? " dragging"
+                      : ""
+                  }${dragOverIndex === index && dragItem?.table === "education" ? " drag-over" : ""}`}
+                  draggable
+                  onDragStart={() => handleDragStart("education", index)}
+                  onDragEnter={() => handleDragEnter("education", index)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => handleDrop("education", index)}
+                  onDragEnd={handleDragEnd}
+                >
+                  <span className="drag-handle" title="Drag to reorder">⠿</span>
+                  {edu.icon_url && (
+                    <img src={edu.icon_url} alt={edu.institution} className="admin-thumb" />
+                  )}
+                  <div className="item-info">
+                    <strong>{edu.qualification}</strong>
+                    <span>{edu.institution} | {edu.date_range}</span>
+                  </div>
+                  <div className="item-actions">
+                    <button onClick={() => startEdit(edu)}>Edit</button>
+                    <button onClick={() => handleDelete("education", edu.id)} className="btn-del">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {activeTab === "projects" && (
             <div className="admin-list">
               {projects.map((proj, index) => (
@@ -498,6 +563,78 @@ function ExpForm({ formData, setFormData, onFileChange }) {
         onChange={(e) => setFormData((p) => ({ ...p, date_range: e.target.value }))}
       />
       <label>Points</label>
+      {points.map((point, i) => (
+        <div key={i} className="point-row">
+          <input
+            value={point}
+            onChange={(e) => {
+              const updated = [...points];
+              updated[i] = e.target.value;
+              setFormData((p) => ({ ...p, points: updated }));
+            }}
+          />
+          <button
+            type="button"
+            className="btn-remove-point"
+            onClick={() => {
+              const updated = points.filter((_, idx) => idx !== i);
+              setFormData((p) => ({ ...p, points: updated }));
+            }}
+          >
+            x
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn-add-point"
+        onClick={() => setFormData((p) => ({ ...p, points: [...points, ""] }))}
+      >
+        + Add Point
+      </button>
+    </div>
+  );
+}
+
+function EduForm({ formData, setFormData, onFileChange }) {
+  const points = formData.points || [""];
+
+  return (
+    <div className="form-fields">
+      <label>Qualification</label>
+      <input
+        placeholder="e.g. Bachelor's Degree in Informatics Engineering"
+        value={formData.qualification || ""}
+        onChange={(e) => setFormData((p) => ({ ...p, qualification: e.target.value }))}
+      />
+      <label>Institution</label>
+      <input
+        placeholder="e.g. Institut Teknologi PLN"
+        value={formData.institution || ""}
+        onChange={(e) => setFormData((p) => ({ ...p, institution: e.target.value }))}
+      />
+      <label>Logo (optional — falls back to a cap icon)</label>
+      {formData.icon_url && <img src={formData.icon_url} alt="" className="form-preview" />}
+      <input type="file" accept="image/*" onChange={(e) => onFileChange(e, "icon_url", "education")} />
+      <label>Logo Background Color</label>
+      <input
+        type="color"
+        value={formData.icon_bg || "#ffffff"}
+        onChange={(e) => setFormData((p) => ({ ...p, icon_bg: e.target.value }))}
+      />
+      <label>Date Range</label>
+      <input
+        placeholder="e.g. 2018 - 2022"
+        value={formData.date_range || ""}
+        onChange={(e) => setFormData((p) => ({ ...p, date_range: e.target.value }))}
+      />
+      <label>Location</label>
+      <input
+        placeholder="e.g. Jakarta, Indonesia"
+        value={formData.location || ""}
+        onChange={(e) => setFormData((p) => ({ ...p, location: e.target.value }))}
+      />
+      <label>Points (optional)</label>
       {points.map((point, i) => (
         <div key={i} className="point-row">
           <input

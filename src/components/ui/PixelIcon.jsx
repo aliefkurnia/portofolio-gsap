@@ -284,6 +284,26 @@ export const ICONS = {
       [5, 12, 5, 2],
     ],
   },
+
+  /* ── Education ──
+     A graduation cap (mortarboard): a rhombus board seen in perspective, the
+     head beneath it, and a tassel hanging off the right edge. */
+  cap: {
+    viewBox: GRID,
+    rects: [
+      // mortarboard (rhombus)
+      [7, 3, 2, 1],
+      [5, 4, 6, 1],
+      [3, 5, 10, 1],
+      [5, 6, 6, 1],
+      [7, 7, 2, 1],
+      // head beneath the board
+      [5, 8, 6, 2],
+      // tassel
+      [12, 5, 1, 4],
+      [11, 9, 2, 1],
+    ],
+  },
 };
 
 const PixelIcon = ({ name, size = 24, className = '', title, ...rest }) => {

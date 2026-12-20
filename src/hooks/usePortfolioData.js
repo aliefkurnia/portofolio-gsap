@@ -5,6 +5,7 @@ const EMPTY = {
   technologies: [],
   aiTools: [],
   experiences: [],
+  education: [],
   projects: [],
   settings: {},
   loading: true,
@@ -19,10 +20,11 @@ let cache = null;
 let inflight = null;
 
 async function fetchPortfolio() {
-  const [techRes, aiRes, expRes, projRes, settingsRes] = await Promise.all([
+  const [techRes, aiRes, expRes, eduRes, projRes, settingsRes] = await Promise.all([
     supabase.from('technologies').select('*').order('sort_order'),
     supabase.from('ai_tools').select('*').order('sort_order'),
     supabase.from('experiences').select('*').order('sort_order'),
+    supabase.from('education').select('*').order('sort_order'),
     supabase.from('projects').select('*').order('sort_order'),
     supabase.from('site_settings').select('*'),
   ]);
@@ -36,6 +38,7 @@ async function fetchPortfolio() {
     technologies: techRes.data || [],
     aiTools: aiRes.data || [],
     experiences: expRes.data || [],
+    education: eduRes.data || [],
     projects: projRes.data || [],
     settings,
     loading: false,
