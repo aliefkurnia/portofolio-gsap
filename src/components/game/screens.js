@@ -41,14 +41,6 @@ export const STAGES = [
     hidden: (d) => !d.loading && d.aiTools.length === 0,
   },
   {
-    key: 'experience',
-    label: 'Experience',
-    icon: 'briefcase',
-    card: 4,
-    Component: Experience,
-    meta: (d) => `${d.experiences.length} roles`,
-  },
-  {
     key: 'education',
     label: 'Education',
     icon: 'cap',
@@ -58,6 +50,14 @@ export const STAGES = [
     // Stays hidden until the admin has added schooling or training, the same
     // way the AI Workflow stage waits for tools.
     hidden: (d) => !d.loading && (d.education?.length || 0) === 0,
+  },
+  {
+    key: 'experience',
+    label: 'Experience',
+    icon: 'briefcase',
+    card: 4,
+    Component: Experience,
+    meta: (d) => `${d.experiences.length} roles`,
   },
   {
     key: 'projects',
