@@ -54,10 +54,10 @@ export const STAGES = [
     icon: 'cap',
     card: 1,
     Component: Education,
-    meta: (d) => `${d.education.length} entries`,
+    meta: (d) => `${d.education?.length || 0} entries`,
     // Stays hidden until the admin has added schooling or training, the same
     // way the AI Workflow stage waits for tools.
-    hidden: (d) => !d.loading && d.education.length === 0,
+    hidden: (d) => !d.loading && (d.education?.length || 0) === 0,
   },
   {
     key: 'projects',
