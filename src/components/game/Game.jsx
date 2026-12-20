@@ -80,10 +80,11 @@ const Game = () => {
 
   // The browser tab follows the stage, the way a game names its current level.
   useEffect(() => {
+    const role = data.settings.job_title || '.NET Software Developer';
     document.title = stage
       ? `${stage.label} — Alief Kurnia`
-      : 'Alief Kurnia — .NET Software Developer';
-  }, [stage]);
+      : `Alief Kurnia — ${role}`;
+  }, [stage, data.settings.job_title]);
 
   return (
     <div className="shell">
